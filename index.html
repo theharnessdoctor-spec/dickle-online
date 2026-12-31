@@ -863,26 +863,55 @@
           }
         } else {
           // Chance goes around the table starting with the roller until
-          // it reaches someone who still needs the number.
+          // it reaches someone who still needs the number. But a player
+          // with only one square left cannot accept a passed chance,
+          // even if this is exactly their last number — they must roll
+          // it themselves on their own turn. The roller can always
+          // cover their own roll, last square included.
           var coverIndex = -1, passed = [];
           for (var k = 0; k < n; k++) {
             var idx = (roller + k) % n;
-            if (s.players[idx].covered.indexOf(total) === -1) { coverIndex = idx; break; }
-            passed.push(s.players[idx].name);
+            var p = s.players[idx];
+            if (p.covered.indexOf(total) === -1) {
+              if (idx !== roller && p.covered.length === SQUARES.length - 1) {
+                passed.push({ name: p.name, lastSquare: true });
+                continue;
+              }
+              coverIndex = idx;
+              break;
+            }
+            passed.push({ name: p.name, lastSquare: false });
           }
+          var hasNames = passed.filter(function (x) { return !x.lastSquare; })
+            .map(function (x) { return x.name; });
+          var lastNames = passed.filter(function (x) { return x.lastSquare; })
+            .map(function (x) { return x.name; });
+          var reasons = [];
+          if (hasNames.length)
+            reasons.push(hasNames.join(" and ") +
+              (hasNames.length === 1 ? " already has" : " already have") + " it");
+          if (lastNames.length)
+            reasons.push(lastNames.join(" and ") +
+              (lastNames.length === 1
+                ? " needs it but has only one square left and must roll it themselves"
+                : " need it but have only one square left and must roll it themselves"));
           if (coverIndex === -1) {
             s.turnIndex = next;
-            s.message = rollerName + " rolled " + total + " — everyone already has it. " +
-              s.players[next].name + " rolls next.";
+            if (lastNames.length) {
+              s.message = rollerName + " rolled " + total + " — " + reasons.join("; ") +
+                ". Nobody can take it, so " + s.players[next].name + " rolls next.";
+            } else {
+              s.message = rollerName + " rolled " + total + " — everyone already has it. " +
+                s.players[next].name + " rolls next.";
+            }
           } else {
             s.pending = { type: "cover", number: total, rollerIndex: roller, coverIndex: coverIndex };
             if (coverIndex === roller) {
               s.message = rollerName + " rolled " + total + " — " + rollerName +
                 ", tap " + total + " to cover it.";
             } else {
-              s.message = rollerName + " rolled " + total + ". " + passed.join(" and ") +
-                (passed.length === 1 ? " already has" : " already have") +
-                " it — chance passes to " + s.players[coverIndex].name + ". " +
+              s.message = rollerName + " rolled " + total + ". " + reasons.join("; ") +
+                " — chance passes to " + s.players[coverIndex].name + ". " +
                 s.players[coverIndex].name + ", tap " + total + " to cover it.";
             }
           }
