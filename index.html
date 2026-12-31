@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Dickle Online</title>
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --felt-1: #1d6b3c;
+        --felt-2: #124d29;
+        --felt-3: #0b3a1e;
+        --cream: #fff6d8;
+        --cream-2: #ffedb3;
+        --ink: #26300f;
+        --gold: #f4b41a;
+        --red: #c62828;
+        --red-dark: #8e1616;
+        --paper-text: #fdfdf5;
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+        background:
+          radial-gradient(ellipse 120% 60% at 50% -10%, rgba(255,255,255,.14), rgba(255,255,255,0) 60%),
+          linear-gradient(180deg, var(--felt-1), var(--felt-2) 55%, var(--felt-3));
+        background-attachment: fixed;
+        color: var(--paper-text);
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-tap-highlight-color: transparent;
+      }
+      main { max-width: 560px; margin: 0 auto; padding: 14px 14px 28px; }
+      button { font-family: inherit; cursor: pointer; }
+      button:disabled { opacity: .45; cursor: default; }
+
+      /* ---------- home ---------- */
+      .home-title {
+        text-align: center; font-size: 52px; font-weight: 900; letter-spacing: 1px;
+        margin: 26px 0 2px; text-shadow: 0 3px 0 rgba(0,0,0,.35);
+      }
+      .home-sub { text-align: center; font-size: 18px; opacity: .92; margin: 0 0 26px; }
+      .panel {
+        background: var(--cream); color: var(--ink); border-radius: 18px;
+        padding: 20px 18px; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+      }
+      .panel label { display: block; font-size: 17px; font-weight: 700; margin: 4px 0 6px; }
+      .panel input {
+        width: 100%; font-size: 22px; padding: 12px 14px; border-radius: 12px;
+        border: 2px solid #c9b96a; background: #fffdf2; color: var(--ink);
+        min-height: 52px; font-family: inherit;
+      }
+      .panel input:focus { outline: 3px solid var(--gold); border-color: var(--gold); }
+      #codeInput { text-transform: uppercase; letter-spacing: 4px; font-weight: 800; text-align: center; }
+      .big-btn {
+        width: 100%; border: 0; border-radius: 14px; padding: 16px;
+        font-size: 23px; font-weight: 900; min-height: 60px; margin-top: 16px;
+        box-shadow: 0 4px 0 rgba(0,0,0,.35);
+      }
+      .big-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+      .btn-green { background: linear-gradient(180deg, #2e9e57, #1d7a3f); color: #fff; }
+      .btn-gold { background: linear-gradient(180deg, #ffc93c, #eda90c); color: #4a3200; }
+      .or-line { display: flex; align-items: center; gap: 12px; margin: 22px 0 6px; color: #7a6a2f; font-weight: 700; }
+      .or-line::before, .or-line::after { content: ""; flex: 1; height: 2px; background: #e3d38f; border-radius: 2px; }
+      .home-status { min-height: 26px; text-align: center; font-size: 17px; font-weight: 700; margin: 16px 0 0; }
+      .home-status.error { color: #ffb3ab; }
+      .dice-row-home { display: flex; justify-content: center; gap: 14px; margin-top: 4px; }
+
+      /* ---------- dice ---------- */
+      .die {
+        width: 58px; height: 58px; border-radius: 13px; flex: none;
+        background: linear-gradient(145deg, #ffffff, #e8e4d8);
+        box-shadow: 0 4px 10px rgba(0,0,0,.4), inset 0 0 0 2px rgba(0,0,0,.06);
+        display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+        padding: 8px;
+      }
+      .die .pip { width: 11px; height: 11px; border-radius: 50%; background: #222; place-self: center; visibility: hidden; }
+      .die .pip.on { visibility: visible; }
+      .die.tumbling { animation: shake .18s infinite alternate; }
+      @keyframes shake { from { transform: rotate(-5deg) translateY(0); } to { transform: rotate(5deg) translateY(-3px); } }
+      @media (prefers-reduced-motion: reduce) { .die.tumbling { animation: none; } }
+
+      /* ---------- game header / action panel ---------- */
+      .topbar {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        font-size: 15px; margin-bottom: 10px;
+      }
+      .code-chip {
+        background: rgba(0,0,0,.35); border: 2px dashed rgba(255,255,255,.55);
+        border-radius: 10px; padding: 6px 12px; font-weight: 900; letter-spacing: 3px; font-size: 18px;
+      }
+      .conn { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; opacity: .95; }
+      .conn .dot { width: 11px; height: 11px; border-radius: 50%; background: #ffb300; box-shadow: 0 0 6px rgba(0,0,0,.4); }
+      .conn.ok .dot { background: #69f0ae; }
+      .spacer { flex: 1; }
+      .small-btn {
+        border: 2px solid rgba(255,255,255,.6); background: rgba(0,0,0,.25); color: #fff;
+        border-radius: 10px; padding: 8px 14px; font-size: 15px; font-weight: 800; min-height: 40px;
+      }
+      .small-btn.warn { background: var(--red); border-color: #fff; }
+
+      .action-panel {
+        position: sticky; top: 0; z-index: 5;
+        background: linear-gradient(180deg, rgba(13,64,33,.97), rgba(11,58,30,.97));
+        border: 2px solid rgba(255,255,255,.25); border-radius: 18px;
+        padding: 14px 14px 16px; margin-bottom: 16px;
+        box-shadow: 0 8px 20px rgba(0,0,0,.35);
+      }
+      .dice-and-msg { display: flex; gap: 14px; align-items: center; }
+      .dice-pair { display: flex; gap: 10px; flex: none; }
+      .message { font-size: 20px; font-weight: 800; line-height: 1.3; min-height: 52px; display: flex; align-items: center; }
+      .roll-btn {
+        width: 100%; margin-top: 14px; border: 0; border-radius: 16px;
+        background: linear-gradient(180deg, #e53935, var(--red) 55%, var(--red-dark));
+        color: #fff; font-size: 30px; font-weight: 900; letter-spacing: 2px;
+        padding: 16px; min-height: 68px; box-shadow: 0 5px 0 rgba(0,0,0,.45);
+      }
+      .roll-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+      .tap-hint {
+        margin-top: 14px; text-align: center; font-size: 20px; font-weight: 900;
+        border-radius: 14px; padding: 14px 10px; color: #3d2c00;
+        background: linear-gradient(180deg, #ffd54f, var(--gold));
+        animation: hintPulse 1s infinite alternate;
+      }
+      .tap-hint.seven { background: linear-gradient(180deg, #ff8a80, #e53935); color: #fff; }
+      @keyframes hintPulse { from { filter: brightness(1); } to { filter: brightness(1.18); } }
+      @media (prefers-reduced-motion: reduce) { .tap-hint { animation: none; } }
+
+      /* ---------- lobby / winner ---------- */
+      .lobby-box { text-align: center; padding: 8px 4px 4px; }
+      .lobby-code { font-size: 54px; font-weight: 900; letter-spacing: 8px; margin: 4px 0; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+      .lobby-hint { font-size: 18px; margin: 6px 0 12px; opacity: .95; }
+      .winner-box {
+        background: linear-gradient(180deg, #fff3c4, var(--cream-2)); color: var(--ink);
+        border: 3px solid var(--gold); border-radius: 18px; padding: 18px;
+        text-align: center; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+      }
+      .winner-box h2 { margin: 0 0 10px; font-size: 32px; }
+      .winner-box .owes { font-size: 20px; font-weight: 700; line-height: 1.5; }
+      .winner-box .big-btn { margin-top: 16px; }
+
+      /* ---------- cards ---------- */
+      .card {
+        background: linear-gradient(180deg, var(--cream), #ffeec0); color: var(--ink);
+        border-radius: 16px; padding: 12px 14px 14px; margin-bottom: 14px;
+        box-shadow: 0 6px 16px rgba(0,0,0,.3); border: 3px solid transparent;
+        scroll-margin-top: 230px;
+      }
+      .card.mine { border-color: var(--gold); }
+      .card.roller { box-shadow: 0 0 0 3px #69f0ae, 0 6px 16px rgba(0,0,0,.3); }
+      .card-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+      .card-name { font-size: 23px; font-weight: 900; }
+      .you-tag { font-size: 15px; font-weight: 800; color: #8a6d00; }
+      .roller-tag { font-size: 15px; font-weight: 900; color: #1d7a3f; }
+      .card-meta { margin-left: auto; font-size: 16px; font-weight: 700; color: #5c5222; text-align: right; }
+      .squares { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+      .square {
+        position: relative; aspect-ratio: 1 / 1; border-radius: 12px;
+        background: #fffdf2; border: 2px solid #d8c97e;
+        display: flex; align-items: center; justify-content: center;
+        font-size: clamp(22px, 7vw, 32px); font-weight: 900; color: #6b5d1e;
+        padding: 0; min-height: 52px; width: 100%;
+      }
+      .square .corner {
+        position: absolute; top: 2px; left: 5px; z-index: 2;
+        font-size: 14px; font-weight: 900; color: #6b5d1e;
+        text-shadow: 0 0 3px #fffdf2, 0 0 3px #fffdf2;
+      }
+      .nickel {
+        width: 82%; aspect-ratio: 1 / 1; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffffff, #cfd4d9 45%, #9aa3ab 78%, #7d868e);
+        border: 2px solid #6e777f;
+        box-shadow: inset 0 0 0 3px rgba(255,255,255,.45), 0 2px 5px rgba(0,0,0,.35);
+        display: flex; align-items: center; justify-content: center;
+        font-size: clamp(15px, 4.5vw, 20px); font-weight: 900; color: #4c545b;
+      }
+      .square.target {
+        border-color: var(--gold); background: #fff3c4; color: #4a3200;
+        animation: targetPulse .55s infinite alternate;
+      }
+      @keyframes targetPulse {
+        from { box-shadow: 0 0 0 0 rgba(244,180,26,.0); transform: scale(1); }
+        to { box-shadow: 0 0 0 6px rgba(244,180,26,.75); transform: scale(1.07); }
+      }
+      .square.removable {
+        border-color: var(--red); background: #ffe3e0;
+        animation: targetPulse .55s infinite alternate;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .square.target, .square.removable { animation: none; box-shadow: 0 0 0 4px rgba(244,180,26,.8); }
+      }
+      .footer-row { text-align: center; margin-top: 6px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- ===================== HOME ===================== -->
+      <section id="homeScreen">
+        <h1 class="home-title">Dickle</h1>
+        <p class="home-sub">Dice and nickels — everyone on their own phone</p>
+        <div class="dice-row-home" id="homeDice" aria-hidden="true"></div>
+        <div style="height:20px"></div>
+        <div class="panel">
+          <label for="nameInput">Your name</label>
+          <input id="nameInput" type="text" maxlength="20" autocomplete="name" placeholder="Type your name" />
+          <button class="big-btn btn-green" id="createBtn" onclick="createGame()">Start a new game</button>
+          <div class="or-line">or join a game</div>
+          <label for="codeInput">Game code</label>
+          <input id="codeInput" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123" />
+          <button class="big-btn btn-gold" id="joinBtn" onclick="joinGame()">Join game</button>
+        </div>
+        <p class="home-status" id="homeStatus" role="status"></p>
+      </section>
+
+      <!-- ===================== GAME ===================== -->
+      <section id="gameScreen" class="hidden">
+        <div class="topbar">
+          <span class="code-chip" id="codeChip"></span>
+          <button class="small-btn" id="copyBtn" onclick="copyCode()">Copy code</button>
+          <span class="conn" id="connPill"><span class="dot"></span><span id="connText">Connecting…</span></span>
+        </div>
+        <div id="gameBody"></div>
+        <div class="footer-row">
+          <span id="hostRow"></span>
+          <button class="small-btn" id="leaveBtn" onclick="leaveGame()">Leave game</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+      /* ============================================================
+         Dickle Online — shared game over a public MQTT broker.
+         The whole game state is one retained MQTT message on topic
+         brians-dickle-online/<CODE>/state. Every phone subscribes,
+         and whoever acts publishes the new state (seq + 1).
+         Tiny in-page MQTT client: CONNECT / SUBSCRIBE / PUBLISH
+         (QoS 0, retained) / PING over secure WebSocket.
+         ============================================================ */
+
+      var BROKERS = [
+        "wss://broker.hivemq.com:8884/mqtt",
+        "wss://broker.emqx.io:8084/mqtt",
+        "wss://test.mosquitto.org:8081/mqtt"
+      ];
+      var TOPIC_PREFIX = "brians-dickle-online/";
+      var SQUARES = [2, 3, 4, 5, 6, 8, 9, 10, 11, 12];
+      var MAX_PLAYERS = 10;
+      var LS_ID = "dickleOnline.playerId";
+      var LS_NAME = "dickleOnline.name";
+      var LS_CODE = "dickleOnline.code";
+
+      /* ---------------- storage ---------------- */
+      function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+      function randomId() {
+        return "p" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      }
+      var myId = lsGet(LS_ID);
+      if (!myId) { myId = randomId(); lsSet(LS_ID, myId); }
+      var myName = lsGet(LS_NAME) || "";
+      var gameCode = "";
+      var state = null;          // current shared game state
+      var joinedIntent = false;  // I am a seated player in this game
+      var connected = false;     // MQTT subscribed and ready
+      var conn = null;           // active MQTT connection object
+      var brokerIdx = 0;
+      var connGen = 0;           // generation counter to cancel stale async flows
+      var reconnectTimer = null;
+      var reconnectDelay = 1500;
+      var stateWaiters = [];     // resolvers waiting for an incoming state
+      var lastHelloReply = 0;    // throttle state republishes on "hello"
+      var maxSeqThisConn = -1;   // highest seq seen on the current connection
+      var tumbleTimer = null;
+      var tumbleStep = 0;
+      var lastPendingKey = "";
+      var leaveArmed = false, leaveArmTimer = null;
+      var restartArmed = false, restartArmTimer = null;
+      var busy = false;          // creating/joining in progress
+
+      function topic() { return TOPIC_PREFIX + gameCode + "/state"; }
+      function helloTopic() { return TOPIC_PREFIX + gameCode + "/hello"; }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+      function me() {
+        if (!state) return null;
+        for (var i = 0; i < state.players.length; i++)
+          if (state.players[i].id === myId) return state.players[i];
+        return null;
+      }
+      function myIndex() {
+        if (!state) return -1;
+        for (var i = 0; i < state.players.length; i++)
+          if (state.players[i].id === myId) return i;
+        return -1;
+      }
+      function isHost() { return state && state.hostId === myId; }
+
+      /* ============================================================
+         Tiny MQTT client over WebSocket
+         ============================================================ */
+      function encRemainingLength(n) {
+        var bytes = [];
+        do {
+          var b = n % 128;
+          n = Math.floor(n / 128);
+          if (n > 0) b |= 128;
+          bytes.push(b);
+        } while (n > 0);
+        return bytes;
+      }
+      function encString(s) {
+        var e = new TextEncoder().encode(s);
+        var out = [e.length >> 8, e.length & 255];
+        for (var i = 0; i < e.length; i++) out.push(e[i]);
+        return out;
+      }
+      function mqttPacket(typeByte, body) {
+        var head = [typeByte].concat(encRemainingLength(body.length));
+        return new Uint8Array(head.concat(body));
+      }
+
+      // Opens one broker connection, subscribes to the game topic.
+      // Resolves once SUBACK arrives; rejects on error/timeout/close.
+      // handlers: onState(obj), onDrop()
+      function mqttConnect(url, handlers) {
+        return new Promise(function (resolve, reject) {
+          var ws;
+          try { ws = new WebSocket(url, "mqtt"); }
+          catch (e) { reject(e); return; }
+          ws.binaryType = "arraybuffer";
+          var buf = new Uint8Array(0);
+          var settled = false;
+          var pingTimer = null;
+          var api = {
+            url: url,
+            closed: false,
+            publish: function (t, payloadStr, retain) {
+              if (ws.readyState !== 1) return false;
+              var body = encString(t).concat(
+                Array.prototype.slice.call(new TextEncoder().encode(payloadStr)));
+              try { ws.send(mqttPacket(retain ? 0x31 : 0x30, body)); return true; }
+              catch (e) { return false; }
+            },
+            publishRetained: function (payloadStr) {
+              return api.publish(topic(), payloadStr, true);
+            },
+            // Ask seated players to republish the state. Covers brokers
+            // that don't deliver retained messages (e.g. EMQX public).
+            publishHello: function () {
+              return api.publish(helloTopic(), "hello", false);
+            },
+            close: function () {
+              api.closed = true;
+              if (pingTimer) clearInterval(pingTimer);
+              try { ws.close(); } catch (e) {}
+            }
+          };
+          var timeout = setTimeout(function () {
+            if (!settled) { settled = true; api.close(); reject(new Error("timeout")); }
+          }, 7000);
+
+          function fail(err) {
+            if (!settled) { settled = true; clearTimeout(timeout); reject(err || new Error("dropped")); }
+            else if (!api.closed) { handlers.onDrop(); }
+          }
+
+          ws.onopen = function () {
+            var clientId = "dickle-" + myId + "-" + Math.random().toString(36).slice(2, 8);
+            var body = encString("MQTT").concat([4, 0x02, 0, 60], encString(clientId));
+            ws.send(mqttPacket(0x10, body));
+          };
+          ws.onerror = function () { fail(new Error("socket error")); };
+          ws.onclose = function () { fail(new Error("closed")); };
+          ws.onmessage = function (ev) {
+            var chunk = new Uint8Array(ev.data);
+            var nb = new Uint8Array(buf.length + chunk.length);
+            nb.set(buf); nb.set(chunk, buf.length); buf = nb;
+            while (buf.length >= 2) {
+              var mult = 1, len = 0, i = 1, digit;
+              do {
+                if (i >= buf.length) return;
+                digit = buf[i++];
+                len += (digit & 127) * mult;
+                mult *= 128;
+              } while (digit & 128);
+              if (buf.length < i + len) return;
+              var type = buf[0] >> 4, flags = buf[0] & 15;
+              var body = buf.slice(i, i + len);
+              buf = buf.slice(i + len);
+              if (type === 2) {                       // CONNACK
+                if (body[1] !== 0) { fail(new Error("refused " + body[1])); return; }
+                var sub = [0, 1].concat(encString(topic()), [0],
+                                        encString(helloTopic()), [0]);
+                ws.send(mqttPacket(0x82, sub));
+                pingTimer = setInterval(function () {
+                  if (ws.readyState === 1) { try { ws.send(mqttPacket(0xc0, [])); } catch (e) {} }
+                }, 25000);
+              } else if (type === 9) {                // SUBACK
+                if (!settled) { settled = true; clearTimeout(timeout); resolve(api); }
+              } else if (type === 3) {                // PUBLISH
+                var qos = (flags >> 1) & 3;
+                var tlen = (body[0] << 8) | body[1];
+                var msgTopic = new TextDecoder().decode(body.slice(2, 2 + tlen));
+                var off = 2 + tlen;
+                if (qos > 0) off += 2;
+                var payload = new TextDecoder().decode(body.slice(off));
+                if (msgTopic === helloTopic()) {
+                  if (handlers.onHello) handlers.onHello(api);
+                } else if (payload) {
+                  try { handlers.onState(JSON.parse(payload)); } catch (e) {}
+                }
+              }
+              // PINGRESP (13) and anything else: ignore
+            }
+          };
+        });
+      }
+
+      /* ============================================================
+         State flow
+         ============================================================ */
+      function onIncomingState(incoming) {
+        if (!incoming || incoming.code !== gameCode) return;
+        if (typeof incoming.seq === "number" && incoming.seq > maxSeqThisConn)
+          maxSeqThisConn = incoming.seq;
+        // Wake anyone waiting for a state (join/create/reconnect checks)
+        var waiters = stateWaiters; stateWaiters = [];
+        waiters.forEach(function (w) { w(incoming); });
+        if (state && incoming.seq <= state.seq) return;   // stale or our own echo
+        state = incoming;
+        render();
+        healSeat();
+      }
+
+      // If a simultaneous join overwrote the state without me in it,
+      // put myself back (lobby or mid-game) and republish.
+      function healSeat() {
+        if (!joinedIntent || !state || me()) return;
+        if (state.phase === "won") return;
+        if (state.players.length >= MAX_PLAYERS) return;
+        var s = clone(state);
+        s.players.push({ id: myId, name: myName, covered: [], nickels: 0 });
+        commit(s);
+      }
+
+      // A joining/reconnecting phone said hello: if I'm seated, republish
+      // the state so they can find the game even without retained delivery.
+      function handleHello(api) {
+        if (!joinedIntent || !state) return;
+        var now = Date.now();
+        if (now - lastHelloReply < 1500) return;
+        lastHelloReply = now;
+        api.publishRetained(JSON.stringify(state));
+      }
+
+      function commit(newState) {
+        newState.seq = (state ? state.seq : 0) + 1;
+        newState.updatedAt = Date.now();
+        state = newState;
+        render();
+        if (conn && connected) conn.publishRetained(JSON.stringify(state));
+      }
+
+      function waitForState(ms, earlyMs, returnExisting) {
+        // The retained state can arrive in the same packet batch as the
+        // SUBACK, before this waiter is registered — check for it first.
+        if (returnExisting && state && state.code === gameCode)
+          return Promise.resolve(state);
+        return new Promise(function (resolve) {
+          var done = false;
+          var waiter = function (s) { finish(s); };
+          function finish(s) {
+            if (done) return; done = true;
+            clearTimeout(t1); clearTimeout(t2);
+            var i = stateWaiters.indexOf(waiter);
+            if (i >= 0) stateWaiters.splice(i, 1);
+            resolve(s);
+          }
+          var t1 = setTimeout(function () { finish(null); }, ms);
+          // Retained state arrives right after SUBACK; if nothing shows
+          // shortly after subscribing, this broker has no game.
+          var t2 = setTimeout(function () { finish(null); }, earlyMs || ms);
+          stateWaiters.push(waiter);
+        });
+      }
+
+      function setConnected(v) {
+        connected = v;
+        var pill = document.getElementById("connPill");
+        var txt = document.getElementById("connText");
+        if (pill) pill.className = "conn" + (v ? " ok" : "");
+        if (txt) txt.textContent = v ? "Connected" : "Reconnecting…";
+        render();
+      }
+
+      function onConnDrop(gen) {
+        if (gen !== connGen) return;
+        conn = null;
+        setConnected(false);
+        if (!joinedIntent) return;
+        scheduleReconnect(gen);
+      }
+
+      function scheduleReconnect(gen) {
+        if (reconnectTimer) return;
+        reconnectTimer = setTimeout(function () {
+          reconnectTimer = null;
+          reconnect(gen);
+        }, reconnectDelay);
+        reconnectDelay = Math.min(reconnectDelay * 1.6, 10000);
+      }
+
+      async function reconnect(gen) {
+        if (gen !== connGen || !joinedIntent) return;
+        for (var k = 0; k < BROKERS.length; k++) {
+          var idx = (brokerIdx + k) % BROKERS.length;
+          try {
+            maxSeqThisConn = -1;
+            var c = await mqttConnect(BROKERS[idx], {
+              onState: onIncomingState,
+              onHello: handleHello,
+              onDrop: function () { onConnDrop(gen); }
+            });
+            if (gen !== connGen) { c.close(); return; }
+            conn = c; brokerIdx = idx;
+            c.publishHello();
+            // Give the retained state a moment to arrive; if this broker
+            // has nothing (or something older than ours), republish ours.
+            await waitForState(1200, 1200);
+            if (gen !== connGen) return;
+            setConnected(true);
+            reconnectDelay = 1500;
+            if (state && maxSeqThisConn < state.seq)
+              conn.publishRetained(JSON.stringify(state));
+            return;
+          } catch (e) { /* try next broker */ }
+        }
+        scheduleReconnect(gen);
+      }
+
+      function disconnect() {
+        connGen++;
+        joinedIntent = false;
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+        if (conn) { conn.close(); conn = null; }
+        connected = false;
+      }
+
+      // Connect to brokers in order until one subscribes.
+      // If requireState, keep going to the next broker when a broker
+      // has no retained game (the host may be on a fallback broker).
+      async function connectForGame(gen, requireState) {
+        for (var k = 0; k < BROKERS.length; k++) {
+          if (gen !== connGen) return null;
+          var idx = k;
+          try {
+            maxSeqThisConn = -1;
+            var c = await mqttConnect(BROKERS[idx], {
+              onState: onIncomingState,
+              onHello: handleHello,
+              onDrop: function () { onConnDrop(gen); }
+            });
+            if (gen !== connGen) { c.close(); return null; }
+            conn = c; brokerIdx = idx;
+            c.publishHello();
+            var found = await waitForState(2500, 1600, true);
+            if (gen !== connGen) return null;
+            if (found || !requireState) return { conn: c, found: found };
+            c.close(); conn = null;   // no game on this broker; try next
+          } catch (e) { /* broker unreachable; try next */ }
+        }
+        return null;
+      }
+
+      /* ============================================================
+         Home screen actions
+         ============================================================ */
+      function homeStatus(msg, isError) {
+        var el = document.getElementById("homeStatus");
+        el.textContent = msg || "";
+        el.className = "home-status" + (isError ? " error" : "");
+      }
+      function setBusy(v) {
+        busy = v;
+        document.getElementById("createBtn").disabled = v;
+        document.getElementById("joinBtn").disabled = v;
+      }
+      function readName() {
+        var n = document.getElementById("nameInput").value.trim().slice(0, 20);
+        if (!n) {
+          homeStatus("Type your name first.", true);
+          document.getElementById("nameInput").focus();
+          return null;
+        }
+        myName = n;
+        lsSet(LS_NAME, n);
+        return n;
+      }
+      function genCode() {
+        var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        var out = "";
+        for (var i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+
+      async function createGame() {
+        if (busy) return;
+        if (!readName()) return;
+        setBusy(true);
+        homeStatus("Starting your game…");
+        disconnect();
+        var gen = connGen;
+        for (var attempt = 0; attempt < 4; attempt++) {
+          gameCode = genCode();
+          state = null;
+          var res = await connectForGame(gen, false);
+          if (gen !== connGen) { setBusy(false); return; }
+          if (!res) break;
+          if (res.found) {           // code collision — pick another
+            if (conn) { conn.close(); conn = null; }
+            state = null;
+            continue;
+          }
+          joinedIntent = true;
+          lsSet(LS_CODE, gameCode);
+          var s = {
+            v: 1, code: gameCode, seq: 0, phase: "lobby",
+            hostId: myId,
+            players: [{ id: myId, name: myName, covered: [], nickels: 0 }],
+            turnIndex: 0, pending: null, dice: null, rolling: false,
+            winnerId: null, message: "Waiting for players…",
+            createdAt: Date.now(), updatedAt: Date.now()
+          };
+          showGame();
+          setConnected(true);
+          commit(s);
+          setBusy(false);
+          homeStatus("");
+          return;
+        }
+        setBusy(false);
+        homeStatus("Could not reach the game service. Check your connection and try again.", true);
+      }
+
+      async function joinGame() {
+        if (busy) return;
+        if (!readName()) return;
+        var code = document.getElementById("codeInput").value.trim().toUpperCase();
+        if (code.length !== 6) {
+          homeStatus("Type the 6-character game code.", true);
+          document.getElementById("codeInput").focus();
+          return;
+        }
+        enterExisting(code, false);
+      }
+
+      async function enterExisting(code, isRejoin) {
+        setBusy(true);
+        homeStatus(isRejoin ? "Rejoining game " + code + "…" : "Joining game " + code + "…");
+        disconnect();
+        var gen = connGen;
+        gameCode = code;
+        state = null;
+        var res = await connectForGame(gen, true);
+        if (gen !== connGen) { setBusy(false); return; }
+        if (!res || !res.found) {
+          if (conn) { conn.close(); conn = null; }
+          lsDel(LS_CODE);
+          setBusy(false);
+          homeStatus("No game found with code " + code + ".", true);
+          return;
+        }
+        // state was adopted by onIncomingState
+        var s = clone(state);
+        var seat = null, i;
+        for (i = 0; i < s.players.length; i++)
+          if (s.players[i].id === myId) seat = s.players[i];
+        if (!seat) {
+          for (i = 0; i < s.players.length; i++)
+            if (s.players[i].name.toLowerCase() === myName.toLowerCase()) seat = s.players[i];
+          if (seat) {
+            // Same name, new phone/browser: reclaim the seat.
+            if (s.hostId === seat.id) s.hostId = myId;
+            seat.id = myId;
+          }
+        }
+        if (!seat) {
+          if (s.phase !== "lobby") {
+            if (conn) { conn.close(); conn = null; }
+            state = null; setBusy(false);
+            homeStatus("That game has already started.", true);
+            return;
+          }
+          if (s.players.length >= MAX_PLAYERS) {
+            if (conn) { conn.close(); conn = null; }
+            state = null; setBusy(false);
+            homeStatus("That game is full (" + MAX_PLAYERS + " players).", true);
+            return;
+          }
+          s.players.push({ id: myId, name: myName, covered: [], nickels: 0 });
+        } else {
+          seat.name = myName;
+        }
+        joinedIntent = true;
+        lsSet(LS_CODE, code);
+        showGame();
+        setConnected(true);
+        commit(s);
+        setBusy(false);
+        homeStatus("");
+      }
+
+      function showGame() {
+        document.getElementById("homeScreen").classList.add("hidden");
+        document.getElementById("gameScreen").classList.remove("hidden");
+        document.getElementById("codeChip").textContent = gameCode;
+        window.scrollTo(0, 0);
+        render();
+      }
+      function showHome() {
+        document.getElementById("gameScreen").classList.add("hidden");
+        document.getElementById("homeScreen").classList.remove("hidden");
+        stopTumble();
+      }
+
+      function copyCode() {
+        var btn = document.getElementById("copyBtn");
+        function done() {
+          btn.textContent = "Copied!";
+          setTimeout(function () { btn.textContent = "Copy code"; }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(gameCode).then(done, function () { fallback(); });
+        } else fallback();
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = gameCode;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      }
+
+      function leaveGame() {
+        if (!leaveArmed) {
+          leaveArmed = true;
+          var btn = document.getElementById("leaveBtn");
+          btn.textContent = "Tap again to leave";
+          btn.classList.add("warn");
+          leaveArmTimer = setTimeout(disarmLeave, 3000);
+          return;
+        }
+        disarmLeave();
+        if (state && me()) {
+          var s = clone(state);
+          if (s.phase === "lobby") {
+            s.players = s.players.filter(function (p) { return p.id !== myId; });
+            if (s.players.length === 0) {
+              if (conn && connected) conn.publishRetained("");  // clear the game
+            } else {
+              if (s.hostId === myId) s.hostId = s.players[0].id;
+              commit(s);
+            }
+          } else if (s.hostId === myId && s.players.length > 1) {
+            // Hand the host buttons to the next player; seat stays in the game.
+            var idx = myIndex();
+            s.hostId = s.players[(idx + 1) % s.players.length].id;
+            commit(s);
+          }
+        }
+        lsDel(LS_CODE);
+        disconnect();
+        state = null;
+        showHome();
+        homeStatus("");
+      }
+      function disarmLeave() {
+        leaveArmed = false;
+        if (leaveArmTimer) clearTimeout(leaveArmTimer);
+        var btn = document.getElementById("leaveBtn");
+        if (btn) { btn.textContent = "Leave game"; btn.classList.remove("warn"); }
+      }
+
+      /* ============================================================
+         Game actions
+         ============================================================ */
+      function startGame() {
+        if (!state || !isHost() || state.phase !== "lobby") return;
+        if (state.players.length < 2 || !connected) return;
+        var s = clone(state);
+        s.phase = "playing";
+        s.turnIndex = 0;
+        s.pending = null; s.dice = null; s.rolling = false; s.winnerId = null;
+        s.players.forEach(function (p) { p.covered = []; p.nickels = 0; });
+        s.message = s.players[0].name + " rolls first.";
+        commit(s);
+      }
+
+      function newGameSamePlayers() {
+        if (!state || !isHost() || !connected) return;
+        if (state.phase === "playing" && !restartArmed) {
+          restartArmed = true;
+          render();
+          restartArmTimer = setTimeout(function () { restartArmed = false; render(); }, 3000);
+          return;
+        }
+        restartArmed = false;
+        if (restartArmTimer) clearTimeout(restartArmTimer);
+        var s = clone(state);
+        s.phase = "playing";
+        s.turnIndex = 0;
+        s.pending = null; s.dice = null; s.rolling = false; s.winnerId = null;
+        s.players.forEach(function (p) { p.covered = []; p.nickels = 0; });
+        s.message = "New game — " + s.players[0].name + " rolls first.";
+        commit(s);
+      }
+
+      function rollDice() {
+        if (!state || state.phase !== "playing" || state.pending || state.rolling) return;
+        if (state.players[state.turnIndex].id !== myId || !connected) return;
+        var s = clone(state);
+        s.rolling = true;
+        s.message = myName + " is rolling…";
+        commit(s);
+      }
+
+      function stopDice() {
+        if (!state || !state.rolling) return;
+        if (state.players[state.turnIndex].id !== myId || !connected) return;
+        var d1 = 1 + Math.floor(Math.random() * 6);
+        var d2 = 1 + Math.floor(Math.random() * 6);
+        var total = d1 + d2;
+        var s = clone(state);
+        var n = s.players.length;
+        var roller = s.turnIndex;
+        var rollerName = s.players[roller].name;
+        var next = (roller + 1) % n;
+        s.dice = [d1, d2];
+        s.rolling = false;
+        s.pending = null;
+
+        if (total === 7) {
+          if (s.players[roller].covered.length === 0) {
+            s.players[roller].nickels += 1;
+            s.turnIndex = next;
+            s.message = rollerName + " rolled 7 — dickeled! The card is empty, so a nickel goes in the pot. " +
+              s.players[next].name + " rolls next.";
+          } else {
+            s.pending = { type: "seven", rollerIndex: roller };
+            s.message = rollerName + " rolled 7 — dickeled! " + rollerName +
+              ", tap one of your nickels to take it off.";
+          }
+        } else {
+          // Chance goes around the table starting with the roller until
+          // it reaches someone who still needs the number.
+          var coverIndex = -1, passed = [];
+          for (var k = 0; k < n; k++) {
+            var idx = (roller + k) % n;
+            if (s.players[idx].covered.indexOf(total) === -1) { coverIndex = idx; break; }
+            passed.push(s.players[idx].name);
+          }
+          if (coverIndex === -1) {
+            s.turnIndex = next;
+            s.message = rollerName + " rolled " + total + " — everyone already has it. " +
+              s.players[next].name + " rolls next.";
+          } else {
+            s.pending = { type: "cover", number: total, rollerIndex: roller, coverIndex: coverIndex };
+            if (coverIndex === roller) {
+              s.message = rollerName + " rolled " + total + " — " + rollerName +
+                ", tap " + total + " to cover it.";
+            } else {
+              s.message = rollerName + " rolled " + total + ". " + passed.join(" and ") +
+                (passed.length === 1 ? " already has" : " already have") +
+                " it — chance passes to " + s.players[coverIndex].name + ". " +
+                s.players[coverIndex].name + ", tap " + total + " to cover it.";
+            }
+          }
+        }
+        commit(s);
+      }
+
+      function tapSquare(playerId, num) {
+        if (!state || !state.pending || !connected) return;
+        if (playerId !== myId) return;
+        var s = clone(state);
+        var idx = myIndex();
+        if (idx < 0) return;
+
+        if (s.pending.type === "cover") {
+          if (s.pending.coverIndex !== idx || s.pending.number !== num) return;
+          if (s.players[idx].covered.indexOf(num) !== -1) return;
+          s.players[idx].covered.push(num);
+          s.players[idx].covered.sort(function (a, b) {
+            return SQUARES.indexOf(a) - SQUARES.indexOf(b);
+          });
+          s.players[idx].nickels += 1;
+          var wasRoller = s.pending.rollerIndex === idx;
+          s.pending = null;
+          if (s.players[idx].covered.length === SQUARES.length) {
+            s.phase = "won";
+            s.winnerId = myId;
+            s.turnIndex = idx;
+            s.message = s.players[idx].name + " filled the card and wins!";
+          } else {
+            s.turnIndex = idx;   // whoever covers rolls next
+            s.message = s.players[idx].name + " covered " + num +
+              (wasRoller ? " and rolls again." : " and rolls next.");
+          }
+          commit(s);
+        } else if (s.pending.type === "seven") {
+          if (s.pending.rollerIndex !== idx) return;
+          var pos = s.players[idx].covered.indexOf(num);
+          if (pos === -1) return;
+          s.players[idx].covered.splice(pos, 1);
+          s.players[idx].nickels += 1;   // count rises when the nickel comes off
+          var next = (idx + 1) % s.players.length;
+          s.pending = null;
+          s.turnIndex = next;
+          s.message = s.players[idx].name + " took a nickel off. " +
+            s.players[next].name + " rolls next.";
+          commit(s);
+        }
+      }
+
+      /* ============================================================
+         Rendering
+         ============================================================ */
+      var PIP_MAP = {
+        1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+      };
+      function dieHTML(n, tumbling) {
+        var pips = "";
+        for (var i = 0; i < 9; i++)
+          pips += '<span class="pip' + (PIP_MAP[n].indexOf(i) >= 0 ? " on" : "") + '"></span>';
+        return '<div class="die' + (tumbling ? " tumbling" : "") + '">' + pips + "</div>";
+      }
+
+      function startTumble() {
+        if (tumbleTimer) return;
+        tumbleTimer = setInterval(function () {
+          tumbleStep++;
+          var a = (tumbleStep % 6) + 1;
+          var b = ((tumbleStep * 5 + 2) % 6) + 1;
+          var e1 = document.getElementById("die1");
+          var e2 = document.getElementById("die2");
+          if (e1) e1.innerHTML = dieHTML(a, true);
+          if (e2) e2.innerHTML = dieHTML(b, true);
+        }, 110);
+      }
+      function stopTumble() {
+        if (tumbleTimer) { clearInterval(tumbleTimer); tumbleTimer = null; }
+      }
+
+      function cardHTML(p, idx) {
+        var mine = p.id === myId;
+        var isRoller = state.phase === "playing" && state.turnIndex === idx && !state.pending;
+        var pending = state.pending;
+        var squares = SQUARES.map(function (num) {
+          var covered = p.covered.indexOf(num) !== -1;
+          var cls = "square";
+          var inner;
+          if (covered) {
+            inner = '<span class="corner">' + num + '</span><span class="nickel">5¢</span>';
+            if (pending && pending.type === "seven" && pending.rollerIndex === idx && mine)
+              cls += " removable";
+          } else {
+            inner = String(num);
+            if (pending && pending.type === "cover" &&
+                pending.coverIndex === idx && pending.number === num)
+              cls += " target";
+          }
+          return '<button type="button" class="' + cls + '" ' +
+            'onclick="tapSquare(\'' + p.id + '\',' + num + ')" ' +
+            'aria-label="' + esc(p.name) + " square " + num + (covered ? " covered" : "") + '">' +
+            inner + "</button>";
+        }).join("");
+        return '<div class="card' + (mine ? " mine" : "") + (isRoller ? " roller" : "") +
+          '" id="card-' + p.id + '">' +
+          '<div class="card-head">' +
+            '<span class="card-name">' + esc(p.name) + "</span>" +
+            (mine ? '<span class="you-tag">(you)</span>' : "") +
+            (isRoller ? '<span class="roller-tag">🎲 to roll</span>' : "") +
+            '<span class="card-meta">' + p.covered.length + " of 10 covered<br>Nickels used: " +
+              p.nickels + "</span>" +
+          "</div>" +
+          '<div class="squares">' + squares + "</div></div>";
+      }
+
+      function render() {
+        var body = document.getElementById("gameBody");
+        var hostRow = document.getElementById("hostRow");
+        if (!body || document.getElementById("gameScreen").classList.contains("hidden")) {
+          if (!state || !state.rolling) stopTumble();
+          return;
+        }
+        if (!state) { body.innerHTML = ""; hostRow.innerHTML = ""; return; }
+
+        var html = "";
+        var idx = myIndex();
+        var pending = state.pending;
+
+        if (state.phase === "lobby") {
+          html += '<div class="action-panel"><div class="lobby-box">' +
+            '<div class="lobby-hint">Send this code to the group:</div>' +
+            '<div class="lobby-code">' + esc(state.code) + "</div>" +
+            '<div class="lobby-hint">' + state.players.length +
+              (state.players.length === 1 ? " player" : " players") + " at the table" +
+              (state.players.length < 2 ? " — waiting for players to join…" : "") + "</div>";
+          if (isHost()) {
+            html += '<button class="big-btn btn-green" onclick="startGame()" ' +
+              (state.players.length < 2 || !connected ? "disabled" : "") +
+              ">Start game</button>";
+          } else {
+            var host = state.players.filter(function (p) { return p.id === state.hostId; })[0];
+            html += '<div class="lobby-hint">Waiting for ' +
+              esc(host ? host.name : "the host") + " to start the game…</div>";
+          }
+          html += "</div></div>";
+        } else {
+          // Action panel: dice, message, Roll/Stop or tap hint
+          var dice = state.dice || [1, 1];
+          html += '<div class="action-panel"><div class="dice-and-msg">' +
+            '<div class="dice-pair">' +
+              '<span id="die1">' + dieHTML(dice[0], state.rolling) + "</span>" +
+              '<span id="die2">' + dieHTML(dice[1], state.rolling) + "</span>" +
+            "</div>" +
+            '<div class="message" role="status">' + esc(state.message) + "</div>" +
+            "</div>";
+          if (state.phase === "playing") {
+            var roller = state.players[state.turnIndex];
+            if (state.rolling && roller && roller.id === myId) {
+              html += '<button class="roll-btn" onclick="stopDice()" ' +
+                (connected ? "" : "disabled") + ">STOP</button>";
+            } else if (!state.rolling && !pending && roller && roller.id === myId) {
+              html += '<button class="roll-btn" onclick="rollDice()" ' +
+                (connected ? "" : "disabled") + ">ROLL</button>";
+            } else if (pending && pending.type === "cover" && pending.coverIndex === idx) {
+              html += '<div class="tap-hint">Tap the glowing ' + pending.number +
+                " on your card</div>";
+            } else if (pending && pending.type === "seven" && pending.rollerIndex === idx) {
+              html += '<div class="tap-hint seven">Tap one of your nickels to take it off</div>';
+            }
+          }
+          html += "</div>";
+
+          if (state.phase === "won") {
+            var winner = state.players.filter(function (p) { return p.id === state.winnerId; })[0];
+            if (winner) {
+              html += '<div class="winner-box"><h2>🏆 ' + esc(winner.name) + " wins!</h2>" +
+                '<div class="owes">' +
+                state.players.filter(function (p) { return p.id !== winner.id; })
+                  .map(function (p) {
+                    return esc(p.name) + " owes " + esc(winner.name) + " " + p.nickels +
+                      (p.nickels === 1 ? " nickel" : " nickels");
+                  }).join("<br>") +
+                "</div>";
+              if (isHost())
+                html += '<button class="big-btn btn-green" onclick="newGameSamePlayers()" ' +
+                  (connected ? "" : "disabled") + ">New game (same players)</button>";
+              html += "</div>";
+            }
+          }
+        }
+
+        // Cards: mine first, then the rest in table order around from me.
+        var order = state.players.map(function (p, i) { return i; });
+        if (idx > 0) order = order.slice(idx).concat(order.slice(0, idx));
+        html += order.map(function (i) { return cardHTML(state.players[i], i); }).join("");
+        body.innerHTML = html;
+
+        hostRow.innerHTML = (isHost() && state.phase === "playing")
+          ? '<button class="small-btn' + (restartArmed ? " warn" : "") +
+            '" onclick="newGameSamePlayers()">' +
+            (restartArmed ? "Tap again to restart the game" : "Restart game (same players)") +
+            "</button>"
+          : "";
+
+        if (state.rolling) startTumble(); else stopTumble();
+
+        // Bring my card into view when it's my tap.
+        var pendingKey = pending
+          ? pending.type + ":" + (pending.number || "") + ":" + state.seq
+          : "";
+        var myTap = pending && ((pending.type === "cover" && pending.coverIndex === idx) ||
+                                (pending.type === "seven" && pending.rollerIndex === idx));
+        if (myTap && pendingKey !== lastPendingKey) {
+          var card = document.getElementById("card-" + myId);
+          if (card) setTimeout(function () {
+            card.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 60);
+        }
+        lastPendingKey = pendingKey;
+      }
+
+      /* ============================================================
+         Boot
+         ============================================================ */
+      document.getElementById("homeDice").innerHTML = dieHTML(3, false) + dieHTML(4, false);
+      document.getElementById("nameInput").value = myName;
+      var savedCode = lsGet(LS_CODE);
+      if (savedCode) document.getElementById("codeInput").value = savedCode;
+      document.getElementById("codeInput").addEventListener("input", function (e) {
+        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      });
+      document.getElementById("nameInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") document.getElementById("codeInput").focus();
+      });
+      document.getElementById("codeInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") joinGame();
+      });
+
+      if (savedCode && myName) {
+        // Reopening the page rejoins the same seat.
+        enterExisting(savedCode, true);
+      }
+    </script>
+  </body>
+</html>
