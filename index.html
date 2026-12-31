@@ -912,10 +912,16 @@
             s.winnerId = myId;
             s.turnIndex = idx;
             s.message = s.players[idx].name + " filled the card and wins!";
+          } else if (wasRoller) {
+            // Covering your own roll: the roll goes to the next person.
+            var nextRoller = (idx + 1) % s.players.length;
+            s.turnIndex = nextRoller;
+            s.message = s.players[idx].name + " covered " + num + ". " +
+              s.players[nextRoller].name + " rolls next.";
           } else {
-            s.turnIndex = idx;   // whoever covers rolls next
-            s.message = s.players[idx].name + " covered " + num +
-              (wasRoller ? " and rolls again." : " and rolls next.");
+            // Chance passed to you and you used the number: you roll.
+            s.turnIndex = idx;
+            s.message = s.players[idx].name + " covered " + num + " and rolls next.";
           }
           commit(s);
         } else if (s.pending.type === "seven") {
